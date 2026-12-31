@@ -133,7 +133,7 @@ npm run dev
 Open the web studio at `http://127.0.0.1:5173` and Swagger UI at `http://127.0.0.1:8000/docs`.
 
 ### Environment Variables (`.env`)
-- `OSS_CAD_SUITE_ROOT`: Path to the OSS CAD Suite directory (defaults to `C:\Users\M.ahmet\AppData\Local\Programs\oss-cad-suite`).
+- `OSS_CAD_SUITE_PATH`: Path to the OSS CAD Suite directory (defaults to `C:\Users\M.ahmet\AppData\Local\Programs\oss-cad-suite`).
 - `GEMINI_API_KEY`: **Optional.** Leave unset to run 100% deterministically. When set, enables free-text NL parsing and post-repair engineering commentary via `google-genai`.
 
 ## Running Tests

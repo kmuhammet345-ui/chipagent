@@ -12,7 +12,8 @@ build/
 .env
 .env.local
 
-# EDA scratch outputs
+# EDA toolchain & scratch outputs
+oss-cad-suite/
 *.vvp
 *.vcd
 *.log
@@ -20,6 +21,10 @@ build/
 stimulus.hex
 expected.hex
 rtl_output.txt
+outputs/gif_frames/
+outputs/*.png
+!outputs/stage2_yosys_scaling.png
+!outputs/stage2_vcd_waveform.png
 
 # Node / Frontend
 frontend/node_modules/
