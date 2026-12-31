@@ -84,3 +84,84 @@ class VerificationReport(BaseModel):
     lint_report: LintReport | None = None
     provenance: SimulationProvenance
     vcd_path: str | None = None
+
+
+class SynthesisReport(BaseModel):
+    """Real Yosys synthesis cell and wire statistics for a Verilog module."""
+
+    module_name: str
+    data_w: int
+    num_taps: int
+    acc_w: int
+    yosys_version: str
+    yosys_script: str
+    rtl_cells: dict[str, int]
+    gate_cells: dict[str, int]
+    total_rtl_cells: int
+    total_gate_cells: int
+    flip_flop_count: int
+    combinational_gate_count: int
+    num_wire_bits: int
+    elapsed_s: float
+    rtl_sha256: str
+    timestamp_utc: str
+
+
+class VCDTransition(BaseModel):
+    """Single timestamped signal value transition extracted from a real VCD file."""
+
+    time: int
+    raw: str
+    int_val: int | None = None
+    hex_val: str | None = None
+
+
+class VCDSignalTrace(BaseModel):
+    """Full transition trace for one digital signal from real VCD output."""
+
+    name: str
+    scope: str
+    width: int
+    signed: bool
+    transitions: list[VCDTransition]
+
+
+class VCDWaveform(BaseModel):
+    """Structured digital waveform parsed from an Icarus Verilog waves.vcd file."""
+
+    timescale: str
+    end_time: int
+    signals: dict[str, VCDSignalTrace]
+
+
+class RepairIteration(BaseModel):
+    """Single closed-loop verification & repair step logged for transparency / SSE."""
+
+    iteration: int
+    rtl_sha256: str
+    lint_warnings: int
+    lint_errors: int
+    matched_vectors: int
+    total_vectors: int
+    match_pct: float
+    diagnostic_class: str
+    diagnosis_summary: str
+    patch_applied: str
+    compile_ok: bool = True
+
+
+class RepairReport(BaseModel):
+    """End-to-end result of closed-loop automatic RTL bug diagnosis & patching."""
+
+    bug_name: str
+    initial_matched: int
+    final_matched: int
+    total_vectors: int
+    initial_lint_warnings: int
+    final_lint_warnings: int
+    converged: bool
+    iterations_taken: int
+    history: list[RepairIteration]
+    initial_rtl: str
+    repaired_rtl: str
+    final_verification: VerificationReport
