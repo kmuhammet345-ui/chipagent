@@ -115,6 +115,8 @@ Interactive **React + Vite + Plotly.js** studio consuming the FastAPI REST and l
 - **RTL & Yosys Synthesis:** Provides a syntax-highlighted Verilog viewer with line numbers, **Repaired / Buggy RTL** toggle, accessible clipboard copy (`role="status"`), `.v` download, and a live 3-config Yosys scaling comparison calling `POST /synthesize` for `8-bit/4-tap`, `16-bit/8-tap`, and `24-bit/16-tap`.
 - **System Theme & Accessibility:** Automatically follows OS light/dark preference (`color-scheme: light dark`) with a System/Light/Dark override, single-row accessible tabs (`aria-selected`), and responsive layout.
 
+Read the full [Technical Report (PDF-ready)](TECHNICAL_REPORT.md) for methodology, bit-exact golden model, and validation details.
+
 ---
 
 ## Quick Start (Backend + Frontend)
