@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -165,3 +167,100 @@ class RepairReport(BaseModel):
     initial_rtl: str
     repaired_rtl: str
     final_verification: VerificationReport
+
+
+IntentType = Literal["verify", "repair", "synthesize"]
+BugChoice = Literal["missing_signed", "acc_truncation", "out_valid_latency", "random"]
+
+
+class ParsedDesignCommand(BaseModel):
+    """Structured hardware command produced by deterministic-first or optional Gemini parser."""
+
+    intent: IntentType = "verify"
+    spec: FIRSpec
+    bug_type: BugChoice | None = None
+    parser_mode: Literal["deterministic", "gemini"] = "deterministic"
+    raw_input: str = ""
+
+
+class ParseRequest(BaseModel):
+    """Request payload for POST /parse."""
+
+    prompt: str = Field(..., min_length=2)
+    allow_gemini: bool = Field(
+        default=True,
+        description="Allow optional Gemini fallback for ambiguous free-text when GEMINI_API_KEY is set.",
+    )
+
+
+class ParseResponse(BaseModel):
+    """Response payload from deterministic-first hardware parser."""
+
+    command: ParsedDesignCommand
+    parser_mode: Literal["deterministic", "gemini"]
+    is_complete: bool
+    warnings: list[str] = Field(default_factory=list)
+    gemini_enabled: bool = False
+
+
+class VerifyRequest(BaseModel):
+    """Request payload for POST /verify."""
+
+    spec: FIRSpec = Field(default_factory=FIRSpec)
+    include_vcd: bool = Field(default=True, description="Parse real waves.vcd for waveform viewer.")
+    max_vcd_time_ps: int = Field(default=300_000, ge=10_000)
+
+
+class VerifyResponse(BaseModel):
+    """Full verification result including real RTL, testbench, lint, match count, and VCD."""
+
+    spec: FIRSpec
+    rtl: str
+    testbench: str
+    verification: VerificationReport
+    waveform: VCDWaveform | None = None
+    warnings: list[str] = Field(default_factory=list)
+
+
+class RepairRequest(BaseModel):
+    """Request payload for POST /repair (SSE live auto-repair stream)."""
+
+    bug_type: BugChoice = Field(
+        default="acc_truncation",
+        description="Fault to inject and auto-repair (or 'random').",
+    )
+    spec: FIRSpec = Field(default_factory=FIRSpec)
+    prompt: str | None = Field(default=None, description="Optional natural-language override prompt.")
+    max_iterations: int = Field(default=5, ge=2, le=10)
+    include_vcd: bool = Field(default=True)
+    include_synthesis: bool = Field(default=True)
+    allow_gemini: bool = Field(default=True)
+
+
+class RepairFinalPayload(BaseModel):
+    """Final SSE 'completed' payload containing real repaired RTL, stats, and waveform."""
+
+    bug_type_resolved: Literal["missing_signed", "acc_truncation", "out_valid_latency"]
+    spec: FIRSpec
+    parser_mode: Literal["deterministic", "gemini"]
+    warnings: list[str] = Field(default_factory=list)
+    report: RepairReport
+    waveform: VCDWaveform | None = None
+    synthesis: SynthesisReport | None = None
+    ai_commentary: str | None = None
+    gemini_enabled: bool = False
+
+
+class SynthesizeRequest(BaseModel):
+    """Request payload for POST /synthesize."""
+
+    spec: FIRSpec = Field(default_factory=FIRSpec)
+    rtl_override: str | None = Field(default=None, description="Optional explicit Verilog source.")
+
+
+class SynthesizeResponse(BaseModel):
+    """Real Yosys synthesis report + RTL source."""
+
+    spec: FIRSpec
+    rtl: str
+    synthesis: SynthesisReport
